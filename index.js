@@ -81,7 +81,11 @@
     function isDetailRequest(address) {
       try {
         const target = new URL(address, location.href);
-        return target.origin === location.origin &&
+        return target.protocol === "https:" &&
+          !target.username &&
+          !target.password &&
+          !target.port &&
+          /(?:^|\.)douyin\.com$/i.test(target.hostname) &&
           (target.pathname === detailPath || target.pathname === detailPath + "/");
       } catch (_) {
         return false;

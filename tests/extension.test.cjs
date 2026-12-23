@@ -232,18 +232,28 @@ test("the page observer keeps only title and playback addresses for the current 
   page.window = page;
   runInNewContext(calls.init, page);
   await page.fetch("https://example.test/aweme/v1/web/aweme/detail/");
+  await page.fetch("https://douyin.com.example.test/aweme/v1/web/aweme/detail/");
+  await page.fetch("https://user:pass@www-hj.douyin.com/aweme/v1/web/aweme/detail/");
+  await page.fetch("https://www-hj.douyin.com:8443/aweme/v1/web/aweme/detail/");
   await new Promise(setImmediate);
   assert.equal(page.__gopeedDouyinPlayback, undefined);
   await page.fetch(endpoint);
   await new Promise(setImmediate);
-  assert.deepEqual(JSON.parse(JSON.stringify(page.__gopeedDouyinPlayback)), {
+  const expected = {
     id,
     title: "示例作品",
     variants: [
       { urls: [alternate], width: 576, height: 768, tier: 540, bitrate: 0, h264: true },
       { urls: [cdn], width: 0, height: 0, tier: 0, bitrate: 0, h264: false },
     ],
-  });
+  };
+  assert.deepEqual(JSON.parse(JSON.stringify(page.__gopeedDouyinPlayback)), expected);
+
+  // Douyin TNC routing may dispatch detail requests to regional *.douyin.com subdomains.
+  page.__gopeedDouyinPlayback = undefined;
+  await page.fetch("https://www-hj.douyin.com/aweme/v1/web/aweme/detail/?aweme_id=" + id);
+  await new Promise(setImmediate);
+  assert.deepEqual(JSON.parse(JSON.stringify(page.__gopeedDouyinPlayback)), expected);
 });
 
 const low = "https://low-test.douyinvod.com/mock.mp4";
